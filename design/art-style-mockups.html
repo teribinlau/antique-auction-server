@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>古董拍賣 · 美術風格探索(A/B/C 對比稿)</title>
+<style>
+/* ============================================================
+   美術風格探索比較頁 —— 獨立 mockup,不接駁正式遊戲。
+   三種風格共用同一資訊架構(公平對比):
+   頂欄(階段/房號/牌堆/白銀) · 對手席(鈔票張數+套系進度) ·
+   中央拍品卡+當前價+加價/出價/不跟 · 私盤蓋牌示意 ·
+   聊天膠囊 · 自己手牌(鈔票面值+古董) 。
+   場景畫布固定 844×390(手機橫屏基準),JS 按視口縮放。
+   ============================================================ */
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { background: #14110c; color: #efe6d4; font-family: "PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif; }
+body { padding-bottom: 60px; }
+
+/* ── 頁面骨架 ── */
+.page-head { position: sticky; top: 0; z-index: 50; background: linear-gradient(180deg,#14110c 82%,transparent); padding: 14px 16px 10px; }
+.page-head h1 { font-family: "Songti SC","STSong","Noto Serif SC",serif; color: #d4a957; font-size: 20px; letter-spacing: .08em; }
+.page-head p { font-size: 12px; color: #a99d86; margin-top: 3px; }
+.tabs { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.tabs button { border: 1px solid #4a3f2d; background: #221c13; color: #cfc3aa; border-radius: 999px; padding: 7px 14px; font-size: 13px; cursor: pointer; }
+.tabs button.on { border-color: #d4a957; color: #d4a957; background: rgba(212,169,87,.12); }
+main { max-width: 1280px; margin: 0 auto; padding: 8px 12px; display: flex; flex-direction: column; gap: 34px; }
+body[data-view="a"] #blk-b, body[data-view="a"] #blk-c,
+body[data-view="b"] #blk-a, body[data-view="b"] #blk-c,
+body[data-view="c"] #blk-a, body[data-view="c"] #blk-b { display: none; }
+body[data-view="all"] main { gap: 44px; }
+
+.style-block h2 { font-family: "Songti SC","STSong","Noto Serif SC",serif; font-size: 18px; color: #efe6d4; margin-bottom: 2px; }
+.style-block h2 b { color: #d4a957; }
+.style-block .concept { font-size: 12.5px; color: #a99d86; margin-bottom: 10px; }
+
+/* 場景縮放容器:畫布固定 844×390,transform 縮放適配 */
+.scene-wrap { width: 100%; overflow: hidden; border-radius: 14px; border: 1px solid #3a3122; }
+.scene { width: 844px; height: 390px; position: relative; transform-origin: top left; overflow: hidden; }
+
+/* 縮圖行(連接頁/等待室) + 筆記 */
+.thumbs { display: flex; gap: 12px; margin-top: 12px; flex-wrap: wrap; }
+.thumb { width: 180px; height: 300px; border-radius: 12px; overflow: hidden; position: relative; border: 1px solid #3a3122; flex-shrink: 0; }
+.thumb-label { position: absolute; left: 0; right: 0; bottom: 0; font-size: 10px; text-align: center; padding: 3px; background: rgba(0,0,0,.55); color: #cfc3aa; z-index: 9; }
+.notes { margin-top: 12px; font-size: 12.5px; line-height: 1.75; color: #cfc3aa; background: #1c170f; border: 1px solid #332b1d; border-radius: 12px; padding: 12px 14px; }
+.notes b { color: #d4a957; }
+.swatches { display: flex; gap: 4px; margin: 6px 0 2px; flex-wrap: wrap; }
+.swatches i { width: 22px; height: 22px; border-radius: 5px; border: 1px solid rgba(255,255,255,.25); }
+
+/* 對比表 + 推薦 */
+.cmp { overflow-x: auto; }
+.cmp table { border-collapse: collapse; font-size: 12px; min-width: 740px; width: 100%; }
+.cmp th, .cmp td { border: 1px solid #3a3122; padding: 8px 10px; text-align: left; vertical-align: top; line-height: 1.6; }
+.cmp th { background: #241e13; color: #d4a957; white-space: nowrap; }
+.cmp td b { color: #efe6d4; }
+.verdict { background: rgba(212,169,87,.08); border: 1px solid #d4a957; border-radius: 14px; padding: 16px; font-size: 13.5px; line-height: 1.8; }
+.verdict h2 { color: #d4a957; font-family: "Songti SC",serif; margin-bottom: 6px; }
+
+/* ════════════════════════════════════════════════════════════
+   風格 A:2.5D PIXEL —— 分層景深 + 輕等距桌面 + 有限色盤
+   色盤(14):#120d08 #241a10 #3d2c18 #5c4326 #7d5c33 #a87e3f
+            #d4a957 #f2e3b8 #7a2e22 #b5553a #2f5d46 #2e4e73 #777d85 #c9ccd1
+   ════════════════════════════════════════════════════════════ */
+.scene-a { background: #120d08; font-family: ui-monospace,"SF Mono",Menlo,monospace; image-rendering: pixelated; }
+/* 分層景深:遠景木牆 → 燈籠層 → 等距桌面 → 桌沿(前景) */
+.a-wall { position: absolute; inset: 0 0 58% 0; background:
+  repeating-linear-gradient(90deg,#241a10 0 28px,#2b2013 28px 56px); }
+.a-wall::after { content:""; position:absolute; inset:auto 0 0 0; height:10px;
+  background: repeating-linear-gradient(90deg,#3d2c18 0 8px,#120d08 8px 16px); }
+.a-lant { position: absolute; width: 26px; height: 34px; background: #7a2e22; top: 28px;
+  box-shadow: 0 -6px 0 0 #3d2c18, 0 34px 0 -10px #a87e3f; }
+.a-lant::after { content:""; position:absolute; inset: 6px 4px; background: #b5553a;
+  box-shadow: inset 0 4px 0 #d4a957; }
+.a-table { position: absolute; left: 50%; top: 56%; width: 760px; height: 300px; transform: translate(-50%,-50%);
+  background: #5c4326; clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%);
+  box-shadow: inset 0 -14px 0 #3d2c18; }
+.a-table::before { content:""; position:absolute; inset:0;
+  background: repeating-linear-gradient(0deg, transparent 0 6px, rgba(0,0,0,.10) 6px 8px),
+              repeating-linear-gradient(90deg, transparent 0 46px, rgba(0,0,0,.08) 46px 48px); }
+.a-table::after { content:""; position:absolute; left: 10%; right: 10%; top: 16%; bottom: 20%;
+  border: 3px solid #a87e3f; opacity:.4; clip-path: polygon(6% 0, 94% 0, 100% 100%, 0 100%); }
+.a-front { position: absolute; inset: auto 0 0 0; height: 46px;
+  background: repeating-linear-gradient(90deg,#3d2c18 0 34px,#352614 34px 68px);
+  box-shadow: inset 0 8px 0 #241a10; }
+/* 像素階梯邊框(box-shadow 砌階梯) */
+.a-px { box-shadow: 0 -3px 0 #120d08, 0 3px 0 #120d08, -3px 0 0 #120d08, 3px 0 0 #120d08; }
+.a-chip { position: relative; display:inline-block; background:#241a10; color:#f2e3b8; font-size:11px; padding:3px 8px; margin-right:8px; }
+.a-chip b { color:#d4a957; }
+.a-top { position:absolute; top:10px; left:12px; right:12px; display:flex; z-index:5; }
+.a-top .sp { flex:1; }
+/* 對手席:像素半身像 */
+.a-seat { position:absolute; top:34px; display:flex; gap:8px; align-items:flex-start; background:#241a10; padding:6px 9px; z-index:4; }
+.a-seat.turn { outline:3px solid #d4a957; }
+.a-bust { width:36px; height:36px; position:relative; background:#3d2c18; }
+.a-bust i { position:absolute; display:block; }
+.a-name { font-size:11px; color:#f2e3b8; }
+.a-name em { font-style:normal; background:#d4a957; color:#120d08; font-size:9px; padding:0 3px; margin-left:4px; }
+.a-cnt { font-size:10px; color:#a87e3f; margin-top:1px; }
+.a-badges { display:flex; gap:3px; margin-top:3px; }
+.a-bdg { font-size:9px; color:#f2e3b8; padding:1px 3px; }
+.a-bdg.done { outline:2px solid #d4a957; }
+/* 中央:像素拍品卡 + 價錢 + 按鈕 */
+.a-stage { position:absolute; left:50%; top:52%; transform:translate(-50%,-50%); display:flex; gap:22px; align-items:center; z-index:4; }
+.a-card { width:118px; height:164px; background:#241a10; padding:6px; }
+.a-card .art { width:100%; height:112px; background:#2e4e73; position:relative; overflow:hidden; }
+.a-card .nm { font-size:11px; color:#f2e3b8; text-align:center; margin-top:5px; }
+.a-card .st { font-size:9px; color:#a87e3f; text-align:center; }
+.a-panel { background:#241a10; padding:12px 16px; min-width:260px; }
+.a-price { font-size:12px; color:#a87e3f; }
+.a-price b { font-size:26px; color:#d4a957; display:inline-block; margin:0 4px; }
+.a-step { display:flex; gap:6px; margin:9px 0; }
+.a-step span { background:#3d2c18; color:#f2e3b8; font-size:12px; padding:5px 9px; }
+.a-step .cur { background:#120d08; color:#d4a957; font-size:15px; font-weight:700; }
+.a-btns { display:flex; gap:8px; }
+.a-btn { padding:8px 16px; font-size:13px; font-weight:700; color:#120d08; background:#d4a957;
+  box-shadow: inset -3px -3px 0 #a87e3f, 0 4px 0 #5c4326; }
+.a-btn.ghost { background:#3d2c18; color:#f2e3b8; box-shadow: inset -3px -3px 0 #241a10, 0 4px 0 #120d08; }
+/* 蓋牌示意 + 聊天 */
+.a-stake { position:absolute; left:92px; top:52%; transform:translateY(-50%); z-index:4; text-align:center; }
+.a-stake .pk { position:relative; width:86px; height:52px; margin:0 auto; }
+.a-stake .pk i { position:absolute; width:34px; height:48px; background:#241a10; color:#a87e3f;
+  font-size:13px; font-style:normal; display:flex; align-items:center; justify-content:center;
+  box-shadow: inset 0 0 0 3px #3d2c18; }
+.a-stake .lb { font-size:9px; color:#a87e3f; margin-top:5px; }
+.a-chat { position:absolute; left:12px; top:40px; background:#241a10; color:#f2e3b8; font-size:10px; padding:4px 9px; z-index:6; }
+.a-chat b { color:#d4a957; }
+/* 自己區:像素鈔票手牌 */
+.a-mine { position:absolute; left:0; right:0; bottom:0; z-index:5; }
+.a-meta { display:flex; justify-content:space-between; font-size:11px; color:#f2e3b8; padding:0 16px 4px; }
+.a-meta b { color:#d4a957; }
+.a-fan { position:relative; height:74px; width:460px; margin:0 auto; }
+.a-bill { position:absolute; top:6px; width:52px; height:66px; background:#f2e3b8; color:#120d08;
+  font-weight:700; text-align:center; box-shadow: inset 0 0 0 3px #a87e3f, 4px 4px 0 #120d08; }
+.a-bill small { display:block; font-size:9px; text-align:left; padding:2px 0 0 4px; }
+.a-bill .v { font-size:17px; line-height:1.9; }
+.a-bill.up { top:-6px; box-shadow: inset 0 0 0 3px #d4a957, 4px 4px 0 #120d08; }
+.a-bill.junk { color:#777d85; }
+.a-ants { position:absolute; right:84px; bottom:14px; display:flex; gap:5px; z-index:5; }
+.a-ant { width:34px; height:46px; background:#2f5d46; box-shadow: inset 0 0 0 3px #241a10, 3px 3px 0 #120d08;
+  color:#f2e3b8; font-size:12px; display:flex; align-items:center; justify-content:center; }
+
+/* ════════════════════════════════════════════════════════════
+   風格 B:MS PAINT 手繪草圖 —— 歪線 + 平塗 + 噴槍 + 搞笑手寫
+   ════════════════════════════════════════════════════════════ */
+.scene-b { background:#ffffff; color:#111;
+  font-family:"Comic Sans MS","Chalkboard SE","Yuanti SC","Muyao-Softbrush",cursive; }
+/* 手繪歪框:不等 border-radius 技巧 */
+.b-wob { border:3px solid #111; border-radius:255px 15px 225px 15px/15px 225px 15px 255px; background:#fff; }
+.b-wob2 { border:3px solid #111; border-radius:15px 225px 15px 255px/255px 15px 225px 15px; background:#fff; }
+/* 油漆桶填色大枱(溢色 + 噴槍) */
+.b-table { position:absolute; left:50%; top:57%; width:780px; height:330px; transform:translate(-50%,-50%);
+  background:#b97a56; border:4px solid #111; border-radius:48% 52% 55% 45%/60% 55% 45% 58%; }
+.b-table::before { content:""; position:absolute; left:-16px; top:40px; width:34px; height:26px;
+  background:#b97a56; border-radius:50%; }  /* 填色漏出枱外 */
+.b-table::after { content:""; position:absolute; inset:0; border-radius:inherit;
+  background-image: radial-gradient(#8a512f 1.6px, transparent 1.6px);
+  background-size: 11px 13px; opacity:.35; }  /* 噴槍質感 */
+.b-sun { position:absolute; right:40px; top:18px; width:46px; height:46px; background:#ffd42a;
+  border:3px solid #111; border-radius:50%; z-index:1; }
+.b-sun::after { content:"吊燈(求其畫)"; position:absolute; top:50px; left:-18px; font-size:9px; color:#777; width:90px; }
+.b-top { position:absolute; top:10px; left:12px; display:flex; gap:8px; z-index:6; }
+.b-chip { font-size:11.5px; padding:3px 10px; background:#fff; }
+.b-chip b { color:#d22; }
+/* 對手:火柴人頭 */
+.b-seat { position:absolute; top:36px; display:flex; gap:8px; padding:6px 10px; z-index:5; background:#fff; }
+.b-face { width:38px; height:38px; position:relative; }
+.b-face svg { width:100%; height:100%; }
+.b-name { font-size:12px; font-weight:700; }
+.b-name em { font-style:normal; font-size:9.5px; background:#ffd42a; border:2px solid #111; border-radius:8px 2px 10px 3px; padding:0 4px; margin-left:4px; }
+.b-cnt { font-size:10.5px; }
+.b-badges { display:flex; gap:4px; margin-top:2px; }
+.b-bdg { font-size:9.5px; border:2px solid #111; padding:0 4px; border-radius:7px 2px 9px 3px; background:#fff; }
+.b-bdg.done { background:#7ddf64; }
+/* 中央 */
+.b-stage { position:absolute; left:50%; top:53%; transform:translate(-50%,-50%); display:flex; gap:24px; align-items:center; z-index:5; }
+.b-card { width:120px; height:166px; padding:7px; background:#fff; position:relative; }
+.b-card .art { height:110px; border:2px solid #111; border-radius:12px 3px 14px 4px; background:#9ad9ea; position:relative; overflow:hidden; }
+.b-card .nm { text-align:center; font-size:12px; font-weight:700; margin-top:4px; }
+.b-card .st { text-align:center; font-size:9.5px; color:#555; }
+.b-doodle { position:absolute; font-size:11px; color:#d22; transform:rotate(-6deg); font-weight:700; z-index:7; }
+.b-panel { background:#fff; padding:12px 16px; min-width:262px; position:relative; }
+.b-price { font-size:13px; }
+.b-price b { font-size:27px; background:#ffd42a; padding:0 6px; border:2px solid #111; border-radius:9px 3px 11px 2px; margin:0 3px; font-family:Arial,sans-serif; }
+.b-step { display:flex; gap:7px; margin:9px 0; }
+.b-step span { border:2px solid #111; border-radius:8px 3px 10px 2px; font-size:12.5px; padding:4px 9px; background:#fff; font-family:Arial,sans-serif; font-weight:700; }
+.b-step .cur { background:#9ad9ea; font-size:15px; }
+.b-btns { display:flex; gap:10px; }
+.b-btn { font-size:14px; font-weight:700; padding:8px 18px; background:#7ddf64; border:3px solid #111;
+  border-radius:16px 4px 18px 5px; box-shadow:4px 4px 0 #111; font-family:inherit; }
+.b-btn.ghost { background:#fff; }
+/* 蓋牌 + 聊天 */
+.b-stake { position:absolute; left:84px; top:53%; transform:translateY(-50%); text-align:center; z-index:5; }
+.b-stake .pk { position:relative; width:92px; height:56px; margin:0 auto; }
+.b-stake .pk i { position:absolute; width:36px; height:50px; background:#9b9b9b; border:3px solid #111;
+  border-radius:10px 3px 12px 4px; color:#fff; font-size:13px; font-style:normal;
+  display:flex; align-items:center; justify-content:center; }
+.b-stake .lb { font-size:9.5px; margin-top:5px; background:#fff; display:inline-block; padding:0 5px; }
+.b-chat { position:absolute; left:12px; top:42px; font-size:10.5px; padding:3px 10px; z-index:6; background:#fff; }
+.b-chat b { color:#2a6; }
+/* 自己手牌 */
+.b-mine { position:absolute; left:0; right:0; bottom:0; z-index:6; }
+.b-meta { display:flex; justify-content:space-between; font-size:12px; padding:0 18px 4px; font-weight:700; }
+.b-meta .hl { background:#ffd42a; padding:0 5px; border-radius:6px 2px 8px 2px; }
+.b-fan { position:relative; height:78px; width:470px; margin:0 auto; }
+.b-bill { position:absolute; top:7px; width:54px; height:68px; background:#fff; text-align:center;
+  border:3px solid #111; border-radius:10px 4px 12px 3px; font-family:Arial,sans-serif; font-weight:700; }
+.b-bill small { display:block; text-align:left; font-size:9px; padding:2px 0 0 5px; }
+.b-bill .v { font-size:18px; line-height:1.8; }
+.b-bill.up { top:-5px; background:#fdf3b3; }
+.b-bill.junk { color:#999; }
+.b-bill.junk .v::after { content:"??"; font-size:9px; color:#d22; vertical-align:top; }
+.b-ants { position:absolute; right:86px; bottom:16px; display:flex; gap:6px; z-index:6; }
+.b-ant { width:36px; height:48px; border:3px solid #111; border-radius:9px 3px 11px 3px; background:#c9f2d0;
+  font-size:13px; display:flex; align-items:center; justify-content:center; font-weight:700; }
+.b-arrow { position:absolute; z-index:7; }
+
+/* ════════════════════════════════════════════════════════════
+   風格 C:民國拍賣行 · 月份牌圖錄 —— 老紙 + 硃砂 + 活字 + 篆印
+   色盤:紙#efe3c6 米#e4d4ad 硃砂#b03a2e 深硃#8a2a20 墨#2b2320
+         金#a8843c 淡金#d8c08a 靛#33506b 綠銅#4a6b57
+   ════════════════════════════════════════════════════════════ */
+.scene-c { background:#efe3c6; color:#2b2320; font-family:"Songti SC","STSong","Noto Serif SC","SimSun",serif; }
+/* 老紙:茶漬 + 細顆粒 */
+.scene-c::before { content:""; position:absolute; inset:0;
+  background:
+    radial-gradient(240px 140px at 12% 88%, rgba(168,132,60,.16), transparent 70%),
+    radial-gradient(300px 170px at 88% 10%, rgba(168,132,60,.13), transparent 70%),
+    radial-gradient(150px 90px at 70% 80%, rgba(176,58,46,.05), transparent 70%); }
+.scene-c::after { content:""; position:absolute; inset:0; opacity:.5; pointer-events:none;
+  background-image: radial-gradient(rgba(43,35,32,.055) 1px, transparent 1px);
+  background-size: 5px 7px; }
+/* 圖錄頁框:雙線 + 回紋角 */
+.c-frame { position:absolute; inset:10px; border:1px solid #b03a2e; outline:3px double #b03a2e; outline-offset:3px; pointer-events:none; z-index:1; }
+.c-corner { position:absolute; width:26px; height:26px; z-index:2;
+  background:
+    linear-gradient(#b03a2e,#b03a2e) 0 0/14px 3px no-repeat,
+    linear-gradient(#b03a2e,#b03a2e) 0 0/3px 14px no-repeat,
+    linear-gradient(#b03a2e,#b03a2e) 5px 5px/9px 3px no-repeat,
+    linear-gradient(#b03a2e,#b03a2e) 5px 5px/3px 9px no-repeat; }
+.c-top { position:absolute; top:18px; left:30px; right:30px; display:flex; align-items:center; z-index:5; }
+.c-chip { font-size:11px; color:#2b2320; border:1px solid #a8843c; background:#e9dbb8; padding:2px 9px; margin-right:8px; letter-spacing:.06em; }
+.c-chip b { color:#b03a2e; }
+.c-marque { flex:1; text-align:center; font-size:13px; letter-spacing:.5em; color:#8a2a20; font-weight:700; }
+/* 對手:名帖 + 篆印套系 */
+.c-seat { position:absolute; top:44px; z-index:5; background:#f6edd6; border:1px solid #c9b584;
+  box-shadow: 0 2px 0 rgba(43,35,32,.14); padding:7px 11px; display:flex; gap:9px; }
+.c-seat.turn { border-color:#b03a2e; box-shadow:0 0 0 2px rgba(176,58,46,.25); }
+.c-face { width:38px; height:38px; border:1px solid #a8843c; background:#e4d4ad; color:#8a2a20;
+  font-size:19px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+.c-name { font-size:13px; font-weight:700; letter-spacing:.1em; }
+.c-name em { font-style:normal; font-size:9px; color:#f6edd6; background:#b03a2e; padding:1px 4px; margin-left:5px; letter-spacing:.15em; }
+.c-cnt { font-size:10px; color:#6d5f44; margin-top:1px; }
+/* 篆印:朱文(集齊=實紅) / 白文(未齊=描邊) */
+.c-seals { display:flex; gap:4px; margin-top:4px; }
+.c-seal { width:19px; height:19px; font-size:11px; display:flex; align-items:center; justify-content:center; position:relative; margin-right:5px; }
+.c-seal.zhu { background:#b03a2e; color:#f6edd6; border-radius:2px; }
+.c-seal.bai { border:1.5px solid #b03a2e; color:#b03a2e; border-radius:2px; background:transparent; }
+.c-seal s { position:absolute; right:-4px; bottom:-5px; font-size:8px; text-decoration:none; color:#6d5f44; }
+/* 中央拍品:圖錄版式 */
+.c-stage { position:absolute; left:50%; top:54%; transform:translate(-50%,-50%); display:flex; gap:26px; align-items:center; z-index:5; }
+.c-card { width:124px; height:172px; background:#f6edd6; border:1px solid #2b2320; outline:1px solid #2b2320; outline-offset:2px; padding:7px; position:relative; }
+.c-card .art { height:112px; border:1px solid #a8843c; background:#33506b; position:relative; overflow:hidden; }
+.c-card .nm { text-align:center; font-size:12.5px; font-weight:700; letter-spacing:.12em; margin-top:5px; }
+.c-card .st { text-align:center; font-size:9px; color:#6d5f44; letter-spacing:.08em; }
+.c-lot { position:absolute; right:-13px; top:-7px; background:#b03a2e; color:#f6edd6;
+  font-size:10px; width:20px; line-height:14.5px; padding:6px 0; text-align:center; }
+.c-stamp { position:absolute; left:-9px; bottom:-8px; width:26px; height:26px; border:2px solid rgba(176,58,46,.85);
+  color:rgba(176,58,46,.85); border-radius:3px; font-size:13px; display:flex; align-items:center; justify-content:center;
+  transform:rotate(-8deg); background:rgba(246,237,214,.6); }
+/* 活字價票 */
+.c-panel { background:#f6edd6; border:1px solid #2b2320; padding:13px 17px; min-width:268px; position:relative; }
+.c-panel::before { content:""; position:absolute; inset:3px; border:1px solid #c9b584; pointer-events:none; }
+.c-price { font-size:12px; color:#6d5f44; letter-spacing:.1em; }
+.c-price b { font-size:28px; color:#8a2a20; font-weight:700; margin:0 5px; font-variant-numeric:tabular-nums; }
+.c-price small { font-size:10px; color:#a8843c; letter-spacing:.2em; }
+.c-step { display:flex; gap:7px; margin:9px 0; position:relative; }
+.c-step span { border:1px solid #2b2320; background:#efe3c6; font-size:12px; padding:4px 10px; font-variant-numeric:tabular-nums; }
+.c-step .cur { background:#2b2320; color:#e9dbb8; font-size:15px; font-weight:700; }
+.c-btns { display:flex; gap:10px; position:relative; }
+.c-btn { font-family:inherit; font-size:14px; font-weight:700; letter-spacing:.3em; padding:8px 16px 8px 19px;
+  color:#f6edd6; background:#b03a2e; border:1px solid #8a2a20; box-shadow: inset 0 0 0 2px rgba(246,237,214,.35); }
+.c-btn.ghost { background:transparent; color:#2b2320; border:1.5px solid #2b2320; box-shadow:none; }
+/* 封票蓋牌 + 電報聊天 */
+.c-stake { position:absolute; left:86px; top:54%; transform:translateY(-50%); text-align:center; z-index:5; }
+.c-stake .pk { position:relative; width:92px; height:56px; margin:0 auto; }
+.c-stake .pk i { position:absolute; width:36px; height:52px; background:#e4d4ad; border:1px solid #a8843c;
+  background-image: repeating-linear-gradient(45deg, rgba(168,132,60,.18) 0 4px, transparent 4px 9px);
+  font-style:normal; }
+.c-stake .pk i::after { content:"封"; position:absolute; left:50%; top:50%; transform:translate(-50%,-50%) rotate(-6deg);
+  width:17px; height:17px; background:#b03a2e; color:#f6edd6; font-size:10px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center; }
+.c-stake .lb { font-size:9px; color:#6d5f44; margin-top:5px; letter-spacing:.1em; }
+.c-chat { position:absolute; left:30px; top:46px; z-index:6; background:#f6edd6; border:1px solid #c9b584;
+  border-left:4px solid #b03a2e; font-size:10px; padding:3px 9px; color:#2b2320; }
+.c-chat b { color:#b03a2e; }
+/* 自己:銀票手牌 */
+.c-mine { position:absolute; left:0; right:0; bottom:0; z-index:6; }
+.c-meta { display:flex; justify-content:space-between; font-size:12px; padding:0 30px 5px; letter-spacing:.06em; }
+.c-meta b { color:#8a2a20; }
+.c-fan { position:relative; height:80px; width:480px; margin:0 auto; }
+.c-bill { position:absolute; top:8px; width:55px; height:70px; background:#f6edd6; border:1px solid #8a2a20; text-align:center; }
+.c-bill::before { content:""; position:absolute; inset:3px; border:1px solid rgba(176,58,46,.5); pointer-events:none; }
+.c-bill small { display:block; font-size:8px; color:#8a2a20; letter-spacing:.3em; padding-top:4px; }
+.c-bill .v { font-size:19px; font-weight:700; color:#2b2320; line-height:1.5; font-variant-numeric:tabular-nums; }
+.c-bill .cnv { font-size:8px; color:#a8843c; letter-spacing:.2em; }
+.c-bill.up { top:-5px; border-color:#b03a2e; box-shadow:0 0 0 2px rgba(176,58,46,.3); }
+.c-bill.junk .v { color:#9b8f76; }
+.c-bill.junk .cnv { visibility:hidden; }
+.c-bill.junk::after { content:"作廢"; position:absolute; left:50%; top:52%; transform:translate(-50%,-50%) rotate(-18deg);
+  font-size:10px; color:rgba(176,58,46,.8); border:1.5px solid rgba(176,58,46,.8); padding:0 3px; border-radius:2px; background:rgba(246,237,214,.72); }
+.c-ants { position:absolute; right:88px; bottom:18px; display:flex; gap:6px; z-index:6; }
+.c-ant { width:36px; height:50px; border:1px solid #2b2320; background:#4a6b57; color:#f6edd6;
+  font-size:13px; display:flex; align-items:center; justify-content:center; }
+
+/* ── 縮圖通用(每風格的連接/等待室小圖) ── */
+.th { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; padding:16px 12px; gap:8px; }
+.th h4 { font-size:14px; } .th .fld { width:100%; font-size:9px; padding:6px 8px; }
+.th .go { width:100%; text-align:center; font-size:11px; font-weight:700; padding:8px 0; }
+/* A 縮圖 */
+.th-a { background:#120d08; font-family:ui-monospace,monospace; color:#f2e3b8; }
+.th-a h4 { color:#d4a957; margin-top:8px; letter-spacing:2px; }
+.th-a .fld { background:#241a10; color:#a87e3f; box-shadow: inset 0 0 0 3px #3d2c18; }
+.th-a .go { background:#d4a957; color:#120d08; box-shadow: inset -3px -3px 0 #a87e3f, 0 4px 0 #5c4326; }
+.th-a .code { font-size:24px; color:#d4a957; letter-spacing:6px; margin-top:6px; }
+.th-a .pl { width:100%; font-size:10px; background:#241a10; padding:5px 8px; }
+/* B 縮圖 */
+.th-b { background:#fff; color:#111; font-family:"Comic Sans MS","Chalkboard SE",cursive; }
+.th-b h4 { transform:rotate(-2deg); }
+.th-b .fld,.th-b .go,.th-b .pl { border:3px solid #111; border-radius:12px 4px 14px 3px; background:#fff; }
+.th-b .go { background:#7ddf64; box-shadow:3px 3px 0 #111; }
+.th-b .code { font-size:24px; font-weight:700; background:#ffd42a; padding:0 8px; border:3px solid #111; border-radius:10px 3px 12px 4px; margin-top:6px; font-family:Arial; }
+.th-b .pl { width:100%; font-size:10px; padding:5px 8px; }
+/* C 縮圖 */
+.th-c { background:#efe3c6; color:#2b2320; font-family:"Songti SC","Noto Serif SC",serif; }
+.th-c::before { content:""; position:absolute; inset:7px; border:1px solid #b03a2e; outline:2px double #b03a2e; outline-offset:2px; pointer-events:none; }
+.th-c h4 { color:#8a2a20; letter-spacing:.35em; margin-top:10px; }
+.th-c .fld,.th-c .pl { border:1px solid #a8843c; background:#f6edd6; }
+.th-c .go { background:#b03a2e; color:#f6edd6; letter-spacing:.4em; border:1px solid #8a2a20; }
+.th-c .code { font-size:23px; color:#8a2a20; font-weight:700; letter-spacing:5px; margin-top:6px; }
+.th-c .pl { width:100%; font-size:10px; padding:5px 8px; }
+
+@media (max-width: 640px) {
+  .thumb { width: 150px; height: 258px; }
+}
+</style>
+</head>
+<body data-view="all">
+
+<header class="page-head">
+  <h1>古董拍賣 · 美術風格探索</h1>
+  <p>三風格 × 同一資訊架構(拍賣進行中):純 mockup,不接駁正式遊戲 · 畫布 844×390 自動縮放</p>
+  <div class="tabs">
+    <button data-v="all" class="on">並排對比</button>
+    <button data-v="a">A · 2.5D 像素</button>
+    <button data-v="b">B · MS Paint</button>
+    <button data-v="c">C · 月份牌圖錄</button>
+  </div>
+</header>
+
+<main>
+
+<!-- ════════ A:2.5D PIXEL ════════ -->
+<section class="style-block" id="blk-a">
+  <h2><b>A</b> · 2.5D 像素(分層景深 · 輕等距桌面 · 14 色限定盤)</h2>
+  <p class="concept">遠景木牆燈籠 → 等距梯形桌面 → 前景桌沿三層景深;像素半身像、階梯描邊、等寬像素數字。</p>
+  <div class="scene-wrap"><div class="scene scene-a">
+    <div class="a-wall"></div>
+    <i class="a-lant" style="left:160px"></i><i class="a-lant" style="left:640px"></i>
+    <div class="a-table"></div>
+    <div class="a-front"></div>
+
+    <div class="a-top">
+      <span class="a-chip a-px">🚩 拍賣</span><span class="a-chip a-px">🔑 <b>7S46</b></span>
+      <span class="a-chip a-px">🂠 23</span><span class="a-chip a-px">🥈 2</span>
+      <span class="sp"></span><span class="a-chip a-px">豎屏版</span>
+    </div>
+    <div class="a-chat a-px">💬42 <b>阿乙 出價 120</b></div>
+
+    <div class="a-seat a-px" style="left:230px">
+      <div class="a-bust"><i style="left:8px;top:4px;width:20px;height:9px;background:#120d08"></i><i style="left:10px;top:13px;width:16px;height:12px;background:#d8a176"></i><i style="left:6px;top:25px;width:24px;height:11px;background:#2e4e73"></i></div>
+      <div><div class="a-name">阿乙<em>出價中</em></div><div class="a-cnt">持鈔 ×8</div>
+        <div class="a-badges"><span class="a-bdg" style="background:#2e4e73">瓷2</span><span class="a-bdg" style="background:#7a2e22">印1</span><span class="a-bdg done" style="background:#3d2c18">畫4✓</span></div></div>
+    </div>
+    <div class="a-seat a-px turn" style="left:470px">
+      <div class="a-bust"><i style="left:8px;top:4px;width:20px;height:11px;background:#5c4326"></i><i style="left:10px;top:14px;width:16px;height:11px;background:#e8b48a"></i><i style="left:6px;top:25px;width:24px;height:11px;background:#2f5d46"></i></div>
+      <div><div class="a-name">阿丙<em>拍賣人</em></div><div class="a-cnt">持鈔 ×11</div>
+        <div class="a-badges"><span class="a-bdg" style="background:#777d85">銀1</span><span class="a-bdg" style="background:#2f5d46">郵3</span></div></div>
+    </div>
+
+    <div class="a-stake">
+      <div class="pk"><i style="left:0;transform:rotate(-4deg)">押</i><i style="left:22px">押</i><i style="left:44px;transform:rotate(4deg)">押</i></div>
+      <div class="lb">私盤蓋牌示意<br>只見張數·面值保密</div>
+    </div>
+
+    <div class="a-stage">
+      <div class="a-card a-px">
+        <div class="art">
+          <svg viewBox="0 0 24 24" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" shape-rendering="crispEdges">
+            <rect width="24" height="24" fill="#2e4e73"/>
+            <rect x="10" y="3" width="4" height="2" fill="#c9ccd1"/><rect x="11" y="5" width="2" height="2" fill="#c9ccd1"/>
+            <rect x="9" y="7" width="6" height="2" fill="#dfe3e8"/><rect x="7" y="9" width="10" height="6" fill="#dfe3e8"/>
+            <rect x="8" y="15" width="8" height="3" fill="#c9ccd1"/><rect x="9" y="18" width="6" height="2" fill="#9aa2ad"/>
+            <rect x="9" y="10" width="2" height="2" fill="#33506b"/><rect x="13" y="12" width="2" height="2" fill="#33506b"/>
+            <rect x="11" y="9" width="2" height="1" fill="#33506b"/>
+          </svg>
+        </div>
+        <div class="nm">青花纏枝梅瓶</div><div class="st">御窯瓷器 · 650分</div>
+      </div>
+      <div class="a-panel a-px">
+        <div class="a-price">當前價<b>120</b>(阿乙)</div>
+        <div class="a-step"><span>−10</span><span class="cur">130</span><span>+10</span><span>+100</span></div>
+        <div class="a-btns"><button class="a-btn">出價 130</button><button class="a-btn ghost">不跟</button></div>
+      </div>
+    </div>
+
+    <div class="a-mine">
+      <div class="a-meta"><span>劉佳 <em style="background:#d4a957;color:#120d08;font-style:normal;font-size:9px;padding:0 3px">到你出價</em></span><b>💰230(8張)</b></div>
+      <div class="a-fan">
+        <span class="a-bill" style="left:0"><small>100</small><span class="v" style="color:#5d3a8a">100</span></span>
+        <span class="a-bill up" style="left:58px"><small>50</small><span class="v" style="color:#2e4e73">50</span></span>
+        <span class="a-bill" style="left:116px"><small>50</small><span class="v" style="color:#2e4e73">50</span></span>
+        <span class="a-bill" style="left:174px"><small>10</small><span class="v" style="color:#2f5d46">10</span></span>
+        <span class="a-bill" style="left:232px"><small>10</small><span class="v" style="color:#2f5d46">10</span></span>
+        <span class="a-bill" style="left:290px"><small>10</small><span class="v" style="color:#2f5d46">10</span></span>
+        <span class="a-bill junk" style="left:348px"><small>廢</small><span class="v">廢</span></span>
+        <span class="a-bill junk" style="left:406px"><small>廢</small><span class="v">廢</span></span>
+      </div>
+    </div>
+    <div class="a-ants"><span class="a-ant">玉</span><span class="a-ant" style="background:#734d24">錢</span></div>
+  </div></div>
+
+  <div class="thumbs">
+    <div class="thumb"><div class="th th-a">
+      <h4>古董拍賣</h4>
+      <div class="fld a-px">怎麼稱呼?</div><div class="fld a-px">wss://…</div>
+      <div class="go a-px">進入大廳</div><div class="go a-px" style="background:#3d2c18;color:#f2e3b8">❓ 如何遊玩</div>
+    </div><span class="thumb-label">A · 連接頁</span></div>
+    <div class="thumb"><div class="th th-a">
+      <h4 style="font-size:11px">等待開局</h4><div class="code">7S46</div>
+      <div class="pl a-px">① 劉佳(房主)</div><div class="pl a-px">② 阿乙</div><div class="pl a-px" style="color:#5c4326">③ 空位…</div>
+      <div class="go a-px">開始遊戲(2人)</div>
+    </div><span class="thumb-label">A · 等待室</span></div>
+    <div style="flex:1;min-width:230px" class="notes">
+      <b>色盤(14色限定)</b>
+      <div class="swatches"><i style="background:#120d08"></i><i style="background:#241a10"></i><i style="background:#3d2c18"></i><i style="background:#5c4326"></i><i style="background:#7d5c33"></i><i style="background:#a87e3f"></i><i style="background:#d4a957"></i><i style="background:#f2e3b8"></i><i style="background:#7a2e22"></i><i style="background:#b5553a"></i><i style="background:#2f5d46"></i><i style="background:#2e4e73"></i><i style="background:#777d85"></i><i style="background:#c9ccd1"></i></div>
+      數字一律等寬像素體;鈔票=米白像素票面+面值配色;套系徽章=純色像素塊;集齊=金色描邊。古董卡=16~24 格像素畫,40 張全要重繪。
+    </div>
+  </div>
+</section>
+
+<!-- ════════ B:MS PAINT ════════ -->
+<section class="style-block" id="blk-b">
+  <h2><b>B</b> · MS Paint 手繪草圖(歪線 · 平塗 · 噴槍 · 搞笑手寫)</h2>
+  <p class="concept">白畫布上油漆桶填色大枱(故意溢色)、火柴人對手、手寫吐槽標籤;數字同按鈕用白底黑框貼紙保持清晰。</p>
+  <div class="scene-wrap"><div class="scene scene-b">
+    <div class="b-sun"></div>
+    <div class="b-table"></div>
+    <svg class="b-arrow" style="left:286px;top:122px" width="60" height="40"><path d="M55 34 C 36 30, 22 20, 8 6 M8 6 l 3 12 M8 6 l 13 2" stroke="#d22" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+    <div class="b-doodle" style="left:206px;top:104px">天價呀!!</div>
+    <div class="b-doodle" style="left:118px;top:26px;color:#2a6;transform:rotate(3deg)">佢實係唬人→</div>
+
+    <div class="b-top">
+      <span class="b-chip b-wob">🚩拍賣</span><span class="b-chip b-wob2">🔑<b>7S46</b></span>
+      <span class="b-chip b-wob">🂠剩23</span><span class="b-chip b-wob2">🥈2</span>
+    </div>
+    <div class="b-chat b-wob">💬42 <b>阿乙 出價 120</b></div>
+
+    <div class="b-seat b-wob" style="left:238px">
+      <div class="b-face"><svg viewBox="0 0 38 38"><circle cx="19" cy="15" r="10" fill="#fff" stroke="#111" stroke-width="2.5"/><circle cx="15" cy="13" r="1.6" fill="#111"/><circle cx="23" cy="13" r="1.6" fill="#111"/><path d="M14 19 q 5 4 10 0" stroke="#111" stroke-width="2" fill="none"/><path d="M9 36 q 10 -14 20 0" stroke="#111" stroke-width="2.5" fill="#9ad9ea"/></svg></div>
+      <div><div class="b-name">阿乙<em>出價中</em></div><div class="b-cnt">🂠×8 張</div>
+        <div class="b-badges"><span class="b-bdg">瓷2</span><span class="b-bdg">印1</span><span class="b-bdg done">畫4✓</span></div></div>
+    </div>
+    <div class="b-seat b-wob2" style="left:478px">
+      <div class="b-face"><svg viewBox="0 0 38 38"><circle cx="19" cy="15" r="10" fill="#fff" stroke="#111" stroke-width="2.5"/><circle cx="15" cy="13" r="1.6" fill="#111"/><circle cx="23" cy="13" r="1.6" fill="#111"/><path d="M14 20 h 10" stroke="#111" stroke-width="2"/><path d="M9 36 q 10 -14 20 0" stroke="#111" stroke-width="2.5" fill="#f4b8c1"/></svg></div>
+      <div><div class="b-name">阿丙<em>拍賣人</em></div><div class="b-cnt">🂠×11 張</div>
+        <div class="b-badges"><span class="b-bdg">銀1</span><span class="b-bdg">郵3</span></div></div>
+    </div>
+
+    <div class="b-stake">
+      <div class="pk"><i style="left:0;transform:rotate(-6deg)">押</i><i style="left:24px;transform:rotate(2deg)">押</i><i style="left:48px;transform:rotate(7deg)">押</i></div>
+      <div class="lb b-wob">私盤蓋牌(3張,面值保密)</div>
+    </div>
+
+    <div class="b-stage">
+      <div class="b-card b-wob">
+        <div class="art">
+          <svg viewBox="0 0 40 40" width="100%" height="100%"><path d="M17 4 h6 l-1 4 h3 l-2 5 c6 3 8 9 7 14 c-1 6 -6 9 -10 9 c-4 0 -9 -3 -10 -9 c-1 -5 1 -11 7 -14 l-2 -5 h3 z" fill="#fff" stroke="#111" stroke-width="2.4" stroke-linejoin="round"/><path d="M14 22 q 6 -5 12 0 M13 28 q 7 5 14 0" stroke="#36c" stroke-width="2" fill="none"/><circle cx="20" cy="25" r="2.2" fill="#36c"/></svg>
+        </div>
+        <div class="nm">青花梅瓶(大概)</div><div class="st">御窯瓷器·650分</div>
+      </div>
+      <div class="b-panel b-wob2">
+        <div class="b-price">而家叫到 <b>120</b> 蚊(阿乙)</div>
+        <div class="b-step"><span>−10</span><span class="cur">130</span><span>+10</span><span>+100</span></div>
+        <div class="b-btns"><button class="b-btn">出價130!</button><button class="b-btn ghost">唔跟🙅</button></div>
+      </div>
+    </div>
+
+    <div class="b-mine">
+      <div class="b-meta"><span>劉佳 <span class="hl">到你喇!</span></span><span>💰荷包 230(8張)</span></div>
+      <div class="b-fan">
+        <span class="b-bill" style="left:0;transform:rotate(-3deg)"><small>100</small><span class="v" style="color:#92d">100</span></span>
+        <span class="b-bill up" style="left:60px;transform:rotate(1deg)"><small>50</small><span class="v" style="color:#36c">50</span></span>
+        <span class="b-bill" style="left:120px;transform:rotate(-1deg)"><small>50</small><span class="v" style="color:#36c">50</span></span>
+        <span class="b-bill" style="left:180px;transform:rotate(2deg)"><small>10</small><span class="v" style="color:#2a6">10</span></span>
+        <span class="b-bill" style="left:240px;transform:rotate(-2deg)"><small>10</small><span class="v" style="color:#2a6">10</span></span>
+        <span class="b-bill" style="left:300px;transform:rotate(1deg)"><small>10</small><span class="v" style="color:#2a6">10</span></span>
+        <span class="b-bill junk" style="left:360px;transform:rotate(-1deg)"><small>廢</small><span class="v">廢</span></span>
+        <span class="b-bill junk" style="left:420px;transform:rotate(3deg)"><small>廢</small><span class="v">廢</span></span>
+      </div>
+    </div>
+    <div class="b-ants"><span class="b-ant">玉</span><span class="b-ant" style="background:#ffd9a0">錢</span></div>
+  </div></div>
+
+  <div class="thumbs">
+    <div class="thumb"><div class="th th-b">
+      <h4>古董拍賣(手畫版)</h4>
+      <div class="fld">你叫咩名?______</div><div class="fld">伺服器:wss://…</div>
+      <div class="go">入大廳!</div><div class="go" style="background:#fff">❓點玩架?</div>
+    </div><span class="thumb-label">B · 連接頁</span></div>
+    <div class="thumb"><div class="th th-b">
+      <h4 style="font-size:12px">等緊人齊…</h4><div class="code">7S46</div>
+      <div class="pl">① 劉佳(房主)☺</div><div class="pl">② 阿乙</div><div class="pl" style="color:#999">③ 仲爭一個…</div>
+      <div class="go">開波(2人)!</div>
+    </div><span class="thumb-label">B · 等待室</span></div>
+    <div style="flex:1;min-width:230px" class="notes">
+      <b>色盤(MS Paint 預設色)</b>
+      <div class="swatches"><i style="background:#fff"></i><i style="background:#111"></i><i style="background:#b97a56"></i><i style="background:#ffd42a"></i><i style="background:#7ddf64"></i><i style="background:#9ad9ea"></i><i style="background:#d22"></i><i style="background:#2a6"></i><i style="background:#36c"></i><i style="background:#92d"></i><i style="background:#f4b8c1"></i><i style="background:#9b9b9b"></i></div>
+      歪框=不等圓角 CSS,一行代碼一個;數字/價錢全部白底黑框貼紙+螢光底;吐槽手寫標籤係風格核心,要配中文手寫字體(需引入 ~2-4MB 字型)。
+    </div>
+  </div>
+</section>
+
+<!-- ════════ C:月份牌圖錄 ════════ -->
+<section class="style-block" id="blk-c">
+  <h2><b>C</b> · 民國拍賣行 · 月份牌圖錄(老紙 · 硃砂 · 活字 · 篆印)</h2>
+  <p class="concept">成張枱=一頁老拍賣圖錄:回紋雙線頁框、拍品配「第幾號」直排籤+騎縫印、價錢用活字價票、套系進度=篆刻印章(朱文=集齊/白文=未齊)、鈔票=錢莊銀票、廢鈔蓋「作廢」戳。</p>
+  <div class="scene-wrap"><div class="scene scene-c">
+    <div class="c-frame"></div>
+    <i class="c-corner" style="left:16px;top:16px"></i>
+    <i class="c-corner" style="right:16px;top:16px;transform:scaleX(-1)"></i>
+    <i class="c-corner" style="left:16px;bottom:16px;transform:scaleY(-1)"></i>
+    <i class="c-corner" style="right:16px;bottom:16px;transform:scale(-1)"></i>
+
+    <div class="c-top">
+      <span class="c-chip">🚩 拍賣</span><span class="c-chip">票號 <b>7S46</b></span>
+      <span class="c-marque">聚 寶 齋 拍 賣 行</span>
+      <span class="c-chip">牌堆 23</span><span class="c-chip">白銀 2</span>
+    </div>
+    <div class="c-chat">電報 ⚡ 共42通 <b>阿乙 出價 120</b></div>
+
+    <div class="c-seat" style="left:242px">
+      <div class="c-face">乙</div>
+      <div><div class="c-name">阿乙<em>出價中</em></div><div class="c-cnt">持鈔捌張</div>
+        <div class="c-seals"><span class="c-seal bai">瓷<s>2</s></span><span class="c-seal bai">印<s>1</s></span><span class="c-seal zhu">畫<s>✓</s></span></div></div>
+    </div>
+    <div class="c-seat turn" style="left:476px">
+      <div class="c-face">丙</div>
+      <div><div class="c-name">阿丙<em>拍賣人</em></div><div class="c-cnt">持鈔拾壹張</div>
+        <div class="c-seals"><span class="c-seal bai">銀<s>1</s></span><span class="c-seal bai">郵<s>3</s></span></div></div>
+    </div>
+
+    <div class="c-stake">
+      <div class="pk"><i style="left:0;transform:rotate(-4deg)"></i><i style="left:24px"></i><i style="left:48px;transform:rotate(4deg)"></i></div>
+      <div class="lb">私盤封票示意<br>只見張數 · 面值保密</div>
+    </div>
+
+    <div class="c-stage">
+      <div class="c-card">
+        <span class="c-lot">第<br>貳<br>拾<br>叄<br>號<br>拍<br>品</span>
+        <div class="art">
+          <svg viewBox="0 0 40 56" width="100%" height="100%"><rect width="40" height="56" fill="#33506b"/><path d="M17 8 h6 l-.8 4 h2.6 l-1.6 5 c5.5 3 7.5 8.5 6.6 13.5 c-.9 5.5 -5.4 8.5 -10.8 8.5 c-5.4 0 -9.9 -3 -10.8 -8.5 c-.9 -5 1.1 -10.5 6.6 -13.5 l-1.6 -5 h2.6 z" fill="#e8eef5" stroke="#1d3146" stroke-width="1"/><path d="M13 26 q 7 -5 14 0 M12 33 q 8 6 16 0" stroke="#2f5d8a" stroke-width="1.6" fill="none"/><circle cx="20" cy="29.5" r="2" fill="#2f5d8a"/><path d="M15 15 q 5 3 10 0" stroke="#2f5d8a" stroke-width="1.2" fill="none"/></svg>
+        </div>
+        <div class="nm">青花纏枝梅瓶</div><div class="st">御窯瓷器 · 珍品 · 650分</div>
+        <span class="c-stamp">鑑</span>
+      </div>
+      <div class="c-panel">
+        <div class="c-price">現價<b>120</b><small>壹佰貳拾 · 阿乙</small></div>
+        <div class="c-step"><span>−10</span><span class="cur">130</span><span>+10</span><span>+100</span></div>
+        <div class="c-btns"><button class="c-btn">出價 130</button><button class="c-btn ghost">不 跟</button></div>
+      </div>
+    </div>
+
+    <div class="c-mine">
+      <div class="c-meta"><span>劉佳 <em style="font-style:normal;background:#b03a2e;color:#f6edd6;font-size:9px;padding:1px 5px;letter-spacing:.15em">到你出價</em></span><b>存銀 230 · 捌張</b></div>
+      <div class="c-fan">
+        <span class="c-bill" style="left:0"><small>龍洋</small><span class="v" style="color:#5d3a8a">100</span><span class="cnv">壹佰</span></span>
+        <span class="c-bill up" style="left:60px"><small>龍洋</small><span class="v" style="color:#33506b">50</span><span class="cnv">伍拾</span></span>
+        <span class="c-bill" style="left:120px"><small>龍洋</small><span class="v" style="color:#33506b">50</span><span class="cnv">伍拾</span></span>
+        <span class="c-bill" style="left:180px"><small>銅錢</small><span class="v" style="color:#4a6b57">10</span><span class="cnv">拾文</span></span>
+        <span class="c-bill" style="left:240px"><small>銅錢</small><span class="v" style="color:#4a6b57">10</span><span class="cnv">拾文</span></span>
+        <span class="c-bill" style="left:300px"><small>銅錢</small><span class="v" style="color:#4a6b57">10</span><span class="cnv">拾文</span></span>
+        <span class="c-bill junk" style="left:360px"><small>錢莊</small><span class="v">0</span><span class="cnv">廢票</span></span>
+        <span class="c-bill junk" style="left:420px"><small>錢莊</small><span class="v">0</span><span class="cnv">廢票</span></span>
+      </div>
+    </div>
+    <div class="c-ants"><span class="c-ant" style="background:#1a6652">玉</span><span class="c-ant" style="background:#734d24">錢</span></div>
+  </div></div>
+
+  <div class="thumbs">
+    <div class="thumb"><div class="th th-c">
+      <h4>古董拍賣</h4>
+      <div class="fld">臺甫(怎麼稱呼)</div><div class="fld">行址 wss://…</div>
+      <div class="go">進 入 大 廳</div><div class="go" style="background:transparent;color:#2b2320;border:1.5px solid #2b2320">❓ 如何遊玩</div>
+    </div><span class="thumb-label">C · 連接頁</span></div>
+    <div class="thumb"><div class="th th-c">
+      <h4 style="font-size:11px;letter-spacing:.2em">恭候各位藏家</h4><div class="code">7S46</div>
+      <div class="pl">壹 · 劉佳(房主)</div><div class="pl">貳 · 阿乙</div><div class="pl" style="color:#9b8f76">叄 · 虛位以待</div>
+      <div class="go">開 拍(2人)</div>
+    </div><span class="thumb-label">C · 等待室</span></div>
+    <div style="flex:1;min-width:230px" class="notes">
+      <b>色盤(老紙五色)</b>
+      <div class="swatches"><i style="background:#efe3c6"></i><i style="background:#e4d4ad"></i><i style="background:#f6edd6"></i><i style="background:#b03a2e"></i><i style="background:#8a2a20"></i><i style="background:#2b2320"></i><i style="background:#a8843c"></i><i style="background:#d8c08a"></i><i style="background:#33506b"></i><i style="background:#4a6b57"></i></div>
+      價錢=阿拉伯大字+漢字小注雙軌;套系=篆印(朱文實紅=集齊,白文描邊=未齊);現有 41 張 AI 卡圖直接入圖錄框再用,唔使重畫。
+    </div>
+  </div>
+</section>
+
+<!-- ════════ 對比表 + 推薦 ════════ -->
+<section class="cmp">
+  <h2 style="font-family:'Songti SC',serif;color:#d4a957;margin-bottom:8px">逐項對比</h2>
+  <table>
+    <tr><th></th><th>A · 2.5D 像素</th><th>B · MS Paint</th><th>C · 月份牌圖錄</th></tr>
+    <tr><th>視覺語言</th><td>分層景深+等距桌、階梯描邊、復古機能感</td><td>歪線平塗+吐槽標籤,自嘲式幽默</td><td>老圖錄版式:頁框/直排籤/篆印/活字價票</td></tr>
+    <tr><th>字體·數字</th><td>等寬像素體,數字清晰但中文像素字需字型(~2MB)或退化普通黑體</td><td>手寫體+白底黑框數字貼紙;中文手寫字型需引入</td><td><b>系統宋體即用</b>,阿拉伯大字+漢字小注,零字型成本</td></tr>
+    <tr><th>卡/鈔/徽章</th><td>40 張古董全要重繪像素畫;鈔=像素票;徽章=色塊</td><td>卡面改塗鴉(風格要求);鈔=貼紙;徽章=歪框塊</td><td><b>現有 41 張 AI 卡圖直接再用</b>;鈔=銀票;徽章=篆印朱白文</td></tr>
+    <tr><th>動畫潛力</th><td>高:逐格 sprite、視差層移、落牌頓幀都好出戲</td><td>中:抖動/手搖感易做,但耐看度低</td><td>高:蓋印(戳章)、封蠟、墨暈、翻頁,全 CSS 可做</td></tr>
+    <tr><th>資產量·成本</th><td><b>最貴</b>:40卡+5人物+枱景+UI 全重繪,逐格動畫另計</td><td><b>最平</b>:九成係 CSS 歪框,卡面塗鴉可 AI 生成</td><td>中:框/印/票全 CSS·SVG,僅紙紋+枱面要 1-2 張圖</td></tr>
+    <tr><th>手機可讀性</th><td>良:像素數字大顆;但中文像素字小字號易糊</td><td>良:數字貼紙最清;但畫面噪音多,資訊層級弱</td><td><b>優</b>:圖錄本質係排版優先,紅/墨/紙對比高,面值·張數·印章·現價全部一眼讀到</td></tr>
+    <tr><th>詐唬·暗標氛圍</th><td>中高:復古街機賭場感</td><td>低:搞笑拆走緊張感,詐唬變鬧劇(朋友局反而加分)</td><td><b>最高</b>:老上海拍賣行+封票+印鑑,本身就係爾虞我詐嘅劇場</td></tr>
+    <tr><th>風險</th><td>工作量爆炸;像素中文字小屏可讀性要反覆調</td><td>新鮮感衰減快;同「古董」題材氣質相沖</td><td>紅綠色弱對朱/白文辨識需加形狀冗餘(✓已用描邊+實心雙編碼);老紙底需控對比防「黃糊」</td></tr>
+  </table>
+</section>
+
+<section class="verdict">
+  <h2>推薦排序:C &gt; A &gt; B</h2>
+  <p><b>① C 月份牌圖錄</b>——同題材同構(遊戲就係拍賣行),現有金/木/宋體系係佢嘅子集,可<b>漸進式落地</b>而唔係推倒重來;41 張 AI 卡圖全數保留;零字型/低資產成本;數字可讀性三者最好;詐唬氛圍最貼。<br>
+  <b>② A 2.5D 像素</b>——辨識度同動畫上限最高,適合日後做「第二皮膚」或宣傳物料,但 40+ 資產重繪成本係現階段(朋友內測)唔值得先付。<br>
+  <b>③ B MS Paint</b>——當正式風格會同古董題材相沖、耐看度低;但好啱做<b>愚人節限定皮膚</b>或房間彩蛋(「手畫模式」開關),保留喺點子庫。</p>
+  <p style="margin-top:8px"><b>C 嘅分階段落地(只動 CSS/資產層,零玩法改動):</b>
+  ①代幣層:styles.css/table.css 抽色彩變數,金木深色盤→老紙硃砂盤,A/B 可切;
+  ②框飾層:頁框/回紋角/活字價票/名帖席位(純 CSS 元件替換);
+  ③物件層:銀票鈔面、篆印徽章(朱白文)、封票蓋牌、作廢戳;
+  ④場景層:連接頁/等待室/指南換圖錄版式,枱面背景換老紙(用現成 --table-bg 管線生成);
+  ⑤動效層:蓋印/封蠟/墨暈微動畫。每階段獨立上線、可隨時回退。</p>
+</section>
+
+</main>
+
+<script>
+// 分頁切換 + 場景縮放(純展示,無任何遊戲邏輯)
+document.querySelectorAll(".tabs button").forEach(function (b) {
+  b.addEventListener("click", function () {
+    document.body.dataset.view = b.dataset.v;
+    document.querySelectorAll(".tabs button").forEach(function (x) { x.classList.toggle("on", x === b); });
+    fit();
+  });
+});
+function fit() {
+  document.querySelectorAll(".scene-wrap").forEach(function (w) {
+    var s = w.querySelector(".scene");
+    var k = Math.min(1, w.clientWidth / 844);
+    s.style.transform = "scale(" + k + ")";
+    w.style.height = 390 * k + "px";
+  });
+}
+window.addEventListener("resize", fit);
+fit();
+</script>
+</body>
+</html>
