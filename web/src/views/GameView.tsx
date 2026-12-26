@@ -8,6 +8,7 @@ import { GOLD, styleFor } from "../theme";
 import { BillPicker } from "../components/BillPicker";
 import { CardRow, CardView } from "../components/CardView";
 import { OpponentPanel } from "../components/OpponentPanel";
+import { SkinSwitcher } from "../components/SkinSwitcher";
 
 const PHASE_LABEL: Record<string, string> = {
   AUCTION: "拍卖", SNIPE: "截拍", PRIVATE_DEAL: "私盘", GAME_OVER: "结算", WAITING: "等待",
@@ -41,6 +42,7 @@ export function GameView({ snap }: { snap: Snapshot }) {
         )}
         <span className="chip chip-mini">🂠 牌堆 {state.deckSize}</span>
         {state.silverIngotCount > 0 && <span className="chip chip-mini">🥈 白银 {state.silverIngotCount}</span>}
+        <SkinSwitcher />
         <button className="chip chip-mini chip-btn" onClick={() => client.setUiMode("table")}>🀄 牌桌版</button>
         <span className="topbar-actor">
           {myTurn

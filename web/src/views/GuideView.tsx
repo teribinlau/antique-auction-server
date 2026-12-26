@@ -27,7 +27,7 @@ function DemoBills() {
       {bills.map((b, i) => (
         <button
           key={i}
-          className={`t-bill${up[i] ? " t-bill-up" : ""}`}
+          className={`t-bill${up[i] ? " t-bill-up" : ""}${b.v === "废" ? " t-bill-junk" : ""}`}
           style={{ left: i * 44, zIndex: i, width: 58, height: 78, color: b.c, position: "absolute" }}
           onClick={() => setUp((u) => u.map((x, j) => (j === i ? !x : x)))}
         >

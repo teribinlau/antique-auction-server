@@ -1,0 +1,156 @@
+/* ═══════════════════════════════════════════════════════════
+   皮肤 B · MS Paint 手绘草图(data-skin="paint")
+   白画布 + 歪线(不等圆角) + 平涂原色 + 马克笔黑描边
+   数字一律 Arial 白底黑框「贴纸」保证可读。只改呈现层。
+   ═══════════════════════════════════════════════════════════ */
+
+[data-skin="paint"] {
+  --gold: #b86a00;            /* 强调文字:橙棕(白底可读) */
+  --gold-bright: #d22b2b;
+  --gold-dim: rgba(210, 43, 43, 0.4);
+  --bg0: #ffffff;
+  --bg1: #ffffff;
+  --panel: #ffffff;
+  --panel-hi: #fff3b8;
+  --line: #111;
+  --line-strong: #111;
+  --text: #111;
+  --text-dim: #555;
+  --red: #d22b2b;
+  --font-sans: "Comic Sans MS", "Chalkboard SE", "Segoe Print", "Yuanti SC", "幼圆", cursive;
+  --font-serif: "Comic Sans MS", "Chalkboard SE", "Segoe Print", "Yuanti SC", "幼圆", cursive;
+}
+
+/* 歪框签名:两套不等圆角交替 */
+[data-skin="paint"] .btn, [data-skin="paint"] .chip,
+[data-skin="paint"] .panel, [data-skin="paint"] .sheet, [data-skin="paint"] .overlay-box,
+[data-skin="paint"] .stepbtn, [data-skin="paint"] .t-seat, [data-skin="paint"] .t-panel,
+[data-skin="paint"] .t-bill, [data-skin="paint"] .t-stake-card, [data-skin="paint"] .t-chat,
+[data-skin="paint"] .mode-seg button, [data-skin="paint"] .skinsw-seg button,
+[data-skin="paint"] .billpicker, [data-skin="paint"] .moneytable,
+[data-skin="paint"] .deal-reveal, [data-skin="paint"] .g-formula, [data-skin="paint"] .banner {
+  border-radius: 255px 15px 225px 15px / 15px 225px 15px 255px !important;
+}
+[data-skin="paint"] .chip, [data-skin="paint"] .stepbtn, [data-skin="paint"] .t-chat,
+[data-skin="paint"] .t-bill:nth-child(even), [data-skin="paint"] .mode-seg button {
+  border-radius: 15px 225px 15px 255px / 255px 15px 225px 15px !important;
+}
+
+/* 数字贴纸:金额/张数用 Arial 粗体 */
+[data-skin="paint"] .bid-now, [data-skin="paint"] .bid-amount,
+[data-skin="paint"] .t-bid-now, [data-skin="paint"] .t-bid-amount,
+[data-skin="paint"] .t-bill, [data-skin="paint"] .wait-code,
+[data-skin="paint"] .score-val, [data-skin="paint"] .moneyrow, [data-skin="paint"] .bill-denom {
+  font-family: Arial, Helvetica, sans-serif;
+}
+[data-skin="paint"] .t-bid-amount, [data-skin="paint"] .bid-amount {
+  background: #ffd42a; border: 2px solid #111; padding: 0 6px;
+  border-radius: 9px 3px 11px 2px; color: #111;
+}
+
+/* ── 入场前页面:白画布 + 蜡笔太阳 + 点点 ── */
+[data-skin="paint"] .pregame-page::before {
+  background:
+    radial-gradient(44px 44px at 86% 11%, #ffd42a 47%, #111 49%, #111 52%, transparent 54%),
+    radial-gradient(#cfe8f7 2px, transparent 2.6px) 0 0 / 26px 30px,
+    #ffffff;
+  animation: none;
+  transform: none;
+}
+[data-skin="paint"] .pregame-page::after { background: none; }
+[data-skin="paint"] .hero h1 { color: #111; }
+[data-skin="paint"] .hero h1 span:last-child { color: #d22b2b; transform: rotate(-1.4deg); }
+[data-skin="paint"] .hero-sub { color: #555; }
+[data-skin="paint"] .hero-rule { color: #777; }
+[data-skin="paint"] .hero-rule i { background: #d22b2b; height: 3px; border-radius: 3px; }
+[data-skin="paint"] .eyebrow { color: #d22b2b; }
+[data-skin="paint"] .salon-footer { color: #999; }
+[data-skin="paint"] .topbar { background: linear-gradient(180deg, #fff 72%, transparent); }
+
+/* 输入框/按钮:马克笔描边 */
+[data-skin="paint"] input {
+  color: #111; background: #fff;
+  border: 2.5px solid #111; border-radius: 10px 4px 12px 3px;
+  padding: 11px 10px;
+}
+[data-skin="paint"] input::placeholder { color: #aaa; }
+[data-skin="paint"] input:focus { background: #fffceb; border-color: #111; }
+[data-skin="paint"] .btn { border: 3px solid #111; background: #fff; box-shadow: 4px 4px 0 #111; color: #111; }
+[data-skin="paint"] .btn:hover:not(:disabled) { transform: translateY(-2px) rotate(-0.6deg); }
+[data-skin="paint"] .btn-primary { background: #7ddf64; color: #111; }
+[data-skin="paint"] .btn-gold { background: #ffd42a; color: #111; }
+[data-skin="paint"] .btn-ghost { background: #fff; color: #555; box-shadow: 3px 3px 0 #bbb; }
+[data-skin="paint"] .stepbtn { background: #fff; border: 2px solid #111; box-shadow: 2px 2px 0 #111; color: #111; }
+[data-skin="paint"] .chip, [data-skin="paint"] .t-top .chip { background: #fff; color: #111; border: 2px solid #111; }
+[data-skin="paint"] .chip-code { color: #d22b2b; }
+[data-skin="paint"] .panel, [data-skin="paint"] .lobby-panel { background: #fff; border: 3px solid #111; box-shadow: 6px 6px 0 rgba(17, 17, 17, 0.2); }
+[data-skin="paint"] .entry-panel { border: 3px solid #111; }
+[data-skin="paint"] .mode-seg button, [data-skin="paint"] .skinsw-seg button { background: #fff; border: 2px solid #111; color: #555; }
+[data-skin="paint"] .mode-seg .mode-on, [data-skin="paint"] .skinsw-seg .skinsw-on { background: #9ad9ea; color: #111; }
+[data-skin="paint"] .tabs { border-bottom-color: #111; }
+[data-skin="paint"] .tab-on { color: #d22b2b; border-color: #d22b2b; }
+[data-skin="paint"] .lobby-topbar { border-bottom: 2px solid #111; }
+[data-skin="paint"] .lobby-brand span { color: #d22b2b; }
+[data-skin="paint"] .roomrow { border-bottom: 2px dashed #bbb; }
+[data-skin="paint"] .roomrow:hover { background: #fff3b8; }
+[data-skin="paint"] .empty-state i { color: #ddd; }
+[data-skin="paint"] .wait-list, [data-skin="paint"] .wait-list li { border-color: #ccc; }
+[data-skin="paint"] .wait-code { color: #d22b2b; }
+[data-skin="paint"] .wait-host-note { border: 2px dashed #111; }
+
+/* ── 牌桌:白画布 + 蜡笔棕大枱 + 喷枪点 ── */
+[data-skin="paint"] .table-root {
+  background:
+    radial-gradient(1.6px 1.6px at 12px 14px, rgba(138, 81, 47, 0.4) 48%, transparent 52%),
+    radial-gradient(92% 148% at 50% 47%, #b97a56 0 57%, #111 57.4%, #111 58%, transparent 58.6%),
+    #ffffff;
+  background-size: 26px 30px, auto, auto;
+}
+[data-skin="paint"] .t-seat { background: #fff; border: 3px solid #111; }
+[data-skin="paint"] .t-seat-actor, [data-skin="paint"] .t-seat-bidding { border-color: #111; box-shadow: 4px 4px 0 #ffd42a; }
+[data-skin="paint"] .t-avatar { border: 3px solid #111; }
+[data-skin="paint"] .t-tag-act, [data-skin="paint"] .t-tag-bid { background: #ffd42a; color: #111; border: 2px solid #111; border-radius: 8px 2px 10px 3px; }
+[data-skin="paint"] .t-setchip { border: 2px solid #111 !important; border-radius: 7px 2px 9px 3px !important; }
+[data-skin="paint"] .t-panel { background: #fff; border: 3px solid #111 !important; box-shadow: 5px 5px 0 rgba(17, 17, 17, 0.25); }
+[data-skin="paint"] .t-title { color: #111; }
+[data-skin="paint"] .t-chat, [data-skin="paint"] .t-chat-open { background: #fff; border: 2px solid #111; }
+[data-skin="paint"] .t-chat-badge { color: #d22b2b; }
+[data-skin="paint"] .t-chat-gold, [data-skin="paint"] .t-chat-win { color: #b86a00; }
+
+/* 钞票牌:白底黑框贴纸 */
+[data-skin="paint"] .t-bill { background: #fff; border: 3px solid #111; box-shadow: 3px 3px 0 #111; }
+[data-skin="paint"] .t-bill-up { background: #fdf3b3; box-shadow: 3px 3px 0 #111, 0 0 0 2px #ffd42a; }
+[data-skin="paint"] .t-bill-junk::after {
+  content: "?!"; position: absolute; top: 3px; right: 5px;
+  color: #d22b2b; font-size: 11px; font-weight: 700;
+}
+
+/* 盖牌 */
+[data-skin="paint"] .t-stake-card { background: #9b9b9b; border: 3px solid #111; color: #fff; box-shadow: 2px 2px 0 #111; }
+
+/* 卡面/古董扇 */
+[data-skin="paint"] .card-face { border-color: #111 !important; border-width: 3px; border-radius: 14px 5px 16px 6px !important; box-shadow: 5px 5px 0 rgba(17, 17, 17, 0.3); }
+[data-skin="paint"] .t-acard { border-color: #111 !important; border-width: 3px; border-radius: 9px 3px 11px 3px !important; box-shadow: 3px 3px 0 rgba(17, 17, 17, 0.4); }
+
+/* 横幅/弹层/指南/杂项 */
+[data-skin="paint"] .banner { background: #fff; color: #111; border: 3px solid #111; box-shadow: 4px 4px 0 #111; }
+[data-skin="paint"] .banner-gold { color: #b86a00; }
+[data-skin="paint"] .banner-error { color: #d22b2b; }
+[data-skin="paint"] .banner-win { background: #fff3b8; color: #b86a00; }
+[data-skin="paint"] .sheet { background: #fff; border: 3px solid #111; }
+[data-skin="paint"] .sheet-mask { background: rgba(80, 80, 80, 0.4); }
+[data-skin="paint"] .overlay-box { background: #fff; border: 3px solid #111; color: #555; }
+[data-skin="paint"] .guide { background: radial-gradient(#cfe8f7 2px, transparent 2.6px) 0 0 / 26px 30px, #fff; }
+[data-skin="paint"] .guide-top { background: linear-gradient(180deg, #fff 78%, transparent); }
+[data-skin="paint"] .guide-title { color: #d22b2b; }
+[data-skin="paint"] .guide-sec { border-bottom: 2px dashed #bbb; }
+[data-skin="paint"] .guide-tips { background: #fff3b8; }
+[data-skin="paint"] .g-formula { background: #fff3b8; color: #111; border: 2px solid #111; }
+[data-skin="paint"] .moneyrow, [data-skin="paint"] .bill-row { border-bottom-color: rgba(0, 0, 0, 0.12); }
+[data-skin="paint"] .billpicker, [data-skin="paint"] .moneytable { background: #fff; border: 2px solid #111; }
+[data-skin="paint"] .actionbox { background: #fff; border: 3px solid #111 !important; border-radius: 16px 5px 18px 6px; }
+[data-skin="paint"] .deal-reveal { background: #fff3b8; border: 2px solid #111; color: #111; }
+[data-skin="paint"] .scorerow { border-bottom: 2px dashed #bbb; }
+[data-skin="paint"] .scorerow-win { border: 3px solid #111; box-shadow: 4px 4px 0 #ffd42a; }
+[data-skin="paint"] .t-fan-empty { color: #999; }
+[data-skin="paint"] .t-gameover { background: #fff; border: 3px solid #111; border-radius: 16px 5px 18px 6px; padding: 12px; }

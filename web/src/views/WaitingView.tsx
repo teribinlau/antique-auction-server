@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { client, type Snapshot } from "../client";
 import { GuideView } from "./GuideView";
+import { SkinSwitcher } from "../components/SkinSwitcher";
 
 export function WaitingView({ snap }: { snap: Snapshot }) {
   const n = snap.waitingPlayers.length;
@@ -41,6 +42,7 @@ export function WaitingView({ snap }: { snap: Snapshot }) {
         )}
         <div className="wait-actions">
           <button className="text-action" onClick={() => setShowGuide(true)}>查看玩法</button>
+          <SkinSwitcher />
           <button className="text-action muted" onClick={() => client.leaveRoom()}>离开房间</button>
         </div>
       </section>

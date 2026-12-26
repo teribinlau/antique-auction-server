@@ -1,0 +1,113 @@
+/* ═══════════════════════════════════════════════════════════
+   皮肤 A · 2.5D 像素(data-skin="pixel")
+   深色低饱和 14 色盘 · 全直角 + 阶梯硬阴影 · 等宽像素数字
+   只覆盖呈现层;不改任何布局结构与交互。
+   ═══════════════════════════════════════════════════════════ */
+
+[data-skin="pixel"] {
+  --gold: #d4a957;
+  --gold-bright: #f0d39a;
+  --gold-dim: rgba(212, 169, 87, 0.5);
+  --bg0: #120d08;
+  --bg1: #1c1409;
+  --panel: #241a10;
+  --panel-hi: #3d2c18;
+  --line: #4a3826;
+  --line-strong: #a87e3f;
+  --text: #f2e3b8;
+  --text-dim: #b09a6e;
+  --red: #b5553a;
+}
+
+/* 像素签名:全直角、无毛玻璃 */
+[data-skin="pixel"] *,
+[data-skin="pixel"] *::before,
+[data-skin="pixel"] *::after { border-radius: 0 !important; backdrop-filter: none !important; }
+
+/* 数字/代码类文本 → 等宽(像素感,金额最清晰) */
+[data-skin="pixel"] .bid-now, [data-skin="pixel"] .bid-amount,
+[data-skin="pixel"] .t-bid-now, [data-skin="pixel"] .t-bid-amount,
+[data-skin="pixel"] .wait-code, [data-skin="pixel"] .roomrow-code,
+[data-skin="pixel"] .chip, [data-skin="pixel"] .t-bill,
+[data-skin="pixel"] .score-val, [data-skin="pixel"] .moneyrow,
+[data-skin="pixel"] .bill-denom, [data-skin="pixel"] .t-seat-money,
+[data-skin="pixel"] .stepbtn {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+/* ── 入场前页面:像素木墙 + 扫描线,替换照片背景 ── */
+[data-skin="pixel"] .pregame-page::before {
+  background:
+    linear-gradient(transparent 52%, rgba(0, 0, 0, 0.5)),
+    repeating-linear-gradient(90deg, #241a10 0 28px, #2b2013 28px 56px);
+  animation: none;
+  transform: none;
+}
+[data-skin="pixel"] .pregame-page::after {
+  background: repeating-linear-gradient(0deg, transparent 0 3px, rgba(0, 0, 0, 0.16) 3px 4px);
+}
+[data-skin="pixel"] .hero h1 { letter-spacing: 0.1em; }
+[data-skin="pixel"] .topbar { background: linear-gradient(180deg, rgba(18, 13, 8, 0.96) 72%, transparent); }
+
+/* ── 按钮/徽章/面板:3px 黑描边 + 4px 硬投影 ── */
+[data-skin="pixel"] .btn {
+  border: 3px solid #000;
+  box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.28), 4px 4px 0 #000;
+}
+[data-skin="pixel"] .btn:hover:not(:disabled) { transform: none; box-shadow: inset -3px -3px 0 rgba(0, 0, 0, 0.28), 2px 2px 0 #000; }
+[data-skin="pixel"] .btn-primary { background: var(--gold); color: #120d08; }
+[data-skin="pixel"] .btn-gold { background: #3d2c18; color: var(--gold); }
+[data-skin="pixel"] .btn-ghost { background: #241a10; color: var(--text-dim); }
+[data-skin="pixel"] .stepbtn { border: 2px solid #000; box-shadow: 2px 2px 0 #000; background: #3d2c18; }
+[data-skin="pixel"] .chip,
+[data-skin="pixel"] .t-top .chip { background: #241a10; color: var(--text); border: 2px solid #000; box-shadow: 2px 2px 0 #000; }
+[data-skin="pixel"] .chip-code { color: var(--gold); border-color: #000; }
+[data-skin="pixel"] .panel, [data-skin="pixel"] .sheet,
+[data-skin="pixel"] .overlay-box, [data-skin="pixel"] .lobby-panel {
+  background: #241a10; border: 3px solid #000; box-shadow: 6px 6px 0 rgba(0, 0, 0, 0.55);
+}
+[data-skin="pixel"] .entry-panel { border: 3px solid #000; }
+[data-skin="pixel"] .mode-seg button, [data-skin="pixel"] .skinsw-seg button { border: 2px solid #000; background: #1c1409; }
+[data-skin="pixel"] .mode-seg .mode-on, [data-skin="pixel"] .skinsw-seg .skinsw-on { background: #3d2c18; }
+
+/* ── 牌桌:像素木纹条 + 桌沿横带 ── */
+[data-skin="pixel"] .table-root {
+  background:
+    linear-gradient(transparent calc(100% - 44px), rgba(0, 0, 0, 0.42) calc(100% - 44px)),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 46px),
+    repeating-linear-gradient(0deg, #5c4326 0 8px, #553e22 8px 16px);
+}
+[data-skin="pixel"] .t-seat { background: #241a10; border: 3px solid #000; }
+[data-skin="pixel"] .t-seat-actor, [data-skin="pixel"] .t-seat-bidding { border-color: var(--gold); }
+[data-skin="pixel"] .t-avatar { border: 3px solid #000; }
+[data-skin="pixel"] .t-setchip { border: 2px solid #000 !important; }
+[data-skin="pixel"] .t-panel { background: #241a10; border: 3px solid #000 !important; }
+[data-skin="pixel"] .t-chat, [data-skin="pixel"] .t-chat-open { background: #241a10; border: 2px solid #000; }
+
+/* 钞票牌:米白像素票面 */
+[data-skin="pixel"] .t-bill {
+  background: #f2e3b8;
+  border: 3px solid #a87e3f;
+  box-shadow: 4px 4px 0 #120d08;
+}
+[data-skin="pixel"] .t-bill-up { box-shadow: 4px 4px 0 #120d08, 0 0 0 3px var(--gold); }
+[data-skin="pixel"] .t-bill-junk { filter: saturate(0.35); }
+
+/* 盖牌 */
+[data-skin="pixel"] .t-stake-card {
+  background: #241a10;
+  border: 0;
+  box-shadow: inset 0 0 0 3px #3d2c18, 3px 3px 0 #120d08;
+  color: #a87e3f;
+}
+
+/* 卡面:粗黑框 + 像素化插画 */
+[data-skin="pixel"] .card-face { border-width: 3px; box-shadow: 5px 5px 0 rgba(0, 0, 0, 0.5); }
+[data-skin="pixel"] .card-art, [data-skin="pixel"] .t-acard-art, [data-skin="pixel"] .card-row-thumb img { image-rendering: pixelated; }
+[data-skin="pixel"] .t-acard { box-shadow: 3px 3px 0 #000; border-width: 3px; }
+
+/* 横幅/指南 */
+[data-skin="pixel"] .banner { border: 2px solid #000; box-shadow: 3px 3px 0 #000; background: #241a10; }
+[data-skin="pixel"] .guide { background: var(--bg0); }
+[data-skin="pixel"] .g-formula { background: #241a10; border: 2px solid #000; }
+[data-skin="pixel"] .spin { border-width: 4px; }

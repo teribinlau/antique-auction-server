@@ -12,6 +12,7 @@ import {
 } from "../../protocol";
 import { GOLD, RARITY_ACCENT, cardArtUrl, cardRarity, isElevated, styleFor } from "../../theme";
 import { CardView } from "../../components/CardView";
+import { SkinSwitcher } from "../../components/SkinSwitcher";
 import type { BannerMsg } from "../../client";
 
 const PHASE_LABEL: Record<string, string> = {
@@ -133,6 +134,7 @@ export function TableGameView({ snap }: { snap: Snapshot }) {
         <span className="chip chip-mini">🂠 {state.deckSize}</span>
         {state.silverIngotCount > 0 && <span className="chip chip-mini">🥈 {state.silverIngotCount}</span>}
         <span className="t-top-space" />
+        <SkinSwitcher />
         <button className="chip chip-mini" onClick={() => client.setUiMode("classic")}>📱 竖屏版</button>
       </header>
 
@@ -577,7 +579,7 @@ function MoneyFan({ money, picked, selecting, onToggle, short }: {
           return (
             <button
               key={`${b.d}-${b.idx}`}
-              className={`t-bill${raised ? " t-bill-up" : ""}`}
+              className={`t-bill${raised ? " t-bill-up" : ""}${b.d === "0" ? " t-bill-junk" : ""}`}
               style={{ left: i * step, zIndex: i, width: W, height: CH, color: BILL_COLOR[b.d] }}
               onClick={() => onToggle(b.d, raised)}
             >

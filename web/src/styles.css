@@ -641,3 +641,26 @@ input::placeholder { color: rgba(239, 232, 218, 0.35); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: 0.01ms !important; }
 }
+
+/* ── 皮肤切换器(入口本体;各皮肤的差异在 skins/*.css) ── */
+.skinsw { position: relative; display: inline-flex; }
+.skinsw-menu {
+  position: absolute; top: calc(100% + 6px); right: 0; z-index: 70;
+  display: flex; flex-direction: column; min-width: 96px;
+  background: var(--bg1);
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+.skinsw-menu button { padding: 9px 14px; font-size: 13px; text-align: left; color: var(--text-dim); white-space: nowrap; }
+.skinsw-menu button:hover { background: var(--panel-hi); }
+.skinsw-menu .skinsw-on { color: var(--gold); font-weight: 700; }
+.skinsw-seg { display: flex; gap: 6px; }
+.skinsw-seg button {
+  flex: 1; padding: 9px 4px; text-align: center;
+  border: 1px solid var(--line); border-radius: 2px;
+  background: rgba(0, 0, 0, 0.3); color: var(--text-dim); font-size: 13px;
+}
+.skinsw-seg .skinsw-on { border-color: var(--gold); color: var(--gold-bright); background: rgba(217, 181, 111, 0.1); }
+.wait-actions .skinsw { align-self: center; }

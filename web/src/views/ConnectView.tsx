@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { client, type Snapshot } from "../client";
 import { GuideView } from "./GuideView";
+import { SkinSwitcher } from "../components/SkinSwitcher";
 
 export function ConnectView({ snap }: { snap: Snapshot }) {
   const [name, setName] = useState(snap.playerName);
@@ -53,6 +54,11 @@ export function ConnectView({ snap }: { snap: Snapshot }) {
                 onClick={() => client.setUiMode("classic")}
               ><b>经典</b><small>竖屏清晰</small></button>
             </div>
+          </div>
+
+          <div className="field">
+            <span>界面皮肤</span>
+            <SkinSwitcher wide />
           </div>
 
           <details className="advanced">
