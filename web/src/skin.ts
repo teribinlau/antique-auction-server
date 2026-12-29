@@ -1,16 +1,14 @@
-// 皮肤系统(纯呈现层):URL ?skin=pixel|paint|catalogue 选肤,localStorage 记住,
+// 皮肤系统(纯呈现层):URL ?skin=pixel 选肤,localStorage 记住,
 // 应用方式只是给 <html> 挂 data-skin 属性,所有视觉差异都在 skins/*.css 里。
 // 不带参数且从未选择过 → 无 data-skin = 官方默认外观,对现有玩家零影响。
 
-export type Skin = "default" | "pixel" | "paint" | "catalogue";
+export type Skin = "default" | "pixel";
 
 export const SKIN_LABEL: Record<Skin, string> = {
   default: "原版",
   pixel: "像素",
-  paint: "手绘",
-  catalogue: "图录",
 };
-export const SKINS: Skin[] = ["default", "pixel", "paint", "catalogue"];
+export const SKINS: Skin[] = ["default", "pixel"];
 
 const LS_KEY = "aa.skin";
 const VALID = new Set(SKINS);
@@ -44,7 +42,7 @@ export function initSkin() {
   let s: Skin | null = null;
   const q = new URLSearchParams(location.search).get("skin");
   if (q !== null) {
-    s = (VALID.has(q as Skin) ? q : "default") as Skin; // ?skin=乱写 → 回原版
+    s = (VALID.has(q as Skin) ? q : "default") as Skin; // ?skin=乱写或已撤下的皮肤 → 回原版
     try { localStorage.setItem(LS_KEY, s); } catch { /* ignore */ }
   } else {
     const saved = localStorage.getItem(LS_KEY);

@@ -1,6 +1,6 @@
 // 皮肤切换入口(纯呈现层)。两种形态:
-//  - wide:连接页用,四个小段钮一行排开;
-//  - 默认 compact:游戏顶栏用,一粒 🎨 小胶囊,点开浮出四选项。
+//  - wide:连接页用,小段钮一行排开;
+//  - 默认 compact:游戏顶栏用,一粒 🎨 小胶囊,点开浮出选项。
 
 import { useState } from "react";
 import { SKINS, SKIN_LABEL, getSkin, setSkin, type Skin } from "../skin";
