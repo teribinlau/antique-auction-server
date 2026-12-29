@@ -20,6 +20,13 @@ function apply(s: Skin) {
   else document.documentElement.dataset.skin = s;
 }
 
+const listeners = new Set<() => void>();
+/** 供 useSyncExternalStore 订阅皮肤变化 */
+export function subscribeSkin(fn: () => void): () => void {
+  listeners.add(fn);
+  return () => { listeners.delete(fn); };
+}
+
 export function getSkin(): Skin {
   const s = document.documentElement.dataset.skin as Skin | undefined;
   return s && VALID.has(s) ? s : "default";
@@ -29,6 +36,7 @@ export function setSkin(s: Skin) {
   if (!VALID.has(s)) s = "default";
   try { localStorage.setItem(LS_KEY, s); } catch { /* 隐私模式等 */ }
   apply(s);
+  for (const fn of listeners) fn();
 }
 
 /** 启动时调用:URL 参数优先(并记住),否则用上次选择,否则默认原版 */

@@ -51,6 +51,10 @@ export interface Snapshot {
   log: BannerMsg[];
   /** 游戏中掉线的玩家 id（player_disconnected/reconnected 维护） */
   disconnectedIds: number[];
+  /** 本次竞拍已退出的玩家(仅供呈现:人物姿势/「不跟」标记;重连后未知,为空) */
+  passedIds: number[];
+  /** 最近一次拿到古董的玩家(仅供呈现:得手姿势);seq 每次递增 */
+  lastWin: { playerId: number; seq: number } | null;
 }
 
 const LS = {
@@ -97,6 +101,8 @@ export class GameClient {
   /** 断线时是否应尝试凭令牌重连（仅游戏进行中） */
   private wantRejoin = false;
   private pendingJoin: { playerName: string; password: string } | null = null;
+  /** 付款失败者:紧接着的重拍里他已出局 */
+  private failedPayer: number | null = null;
 
   constructor() {
     this.snap = {
@@ -118,6 +124,8 @@ export class GameClient {
       banners: [],
       log: [],
       disconnectedIds: [],
+      passedIds: [],
+      lastWin: null,
     };
     // 回到前台:探活/重连。微信/手机浏览器常把后台页面冻结——socket 可能已死但 close 迟迟不来。
     document.addEventListener("visibilitychange", () => {
@@ -238,7 +246,7 @@ export class GameClient {
     this.patch({
       conn: "idle", roomCode: null, roomName: null, myPlayerId: null,
       state: null, waitingPlayers: [], currentBidderId: null, snipePrompt: null,
-      gameOverScores: null, dealTargets: [], dealSubmittedByMe: false, disconnectedIds: [],
+      gameOverScores: null, dealTargets: [], dealSubmittedByMe: false, disconnectedIds: [], passedIds: [], lastWin: null,
     });
   }
 
@@ -251,7 +259,7 @@ export class GameClient {
     this.patch({
       roomCode: null, roomName: null, myPlayerId: null, state: null,
       waitingPlayers: [], currentBidderId: null, snipePrompt: null,
-      gameOverScores: null, dealTargets: [], dealSubmittedByMe: false, disconnectedIds: [],
+      gameOverScores: null, dealTargets: [], dealSubmittedByMe: false, disconnectedIds: [], passedIds: [], lastWin: null,
     });
     this.connect(serverUrl, playerName);
   }
@@ -314,6 +322,9 @@ export class GameClient {
     return w ?? `玩家${id + 1}`;
   }
   private isMe(id: number): boolean { return id === this.snap.myPlayerId; }
+  private markWin(playerId: number) {
+    this.patch({ lastWin: { playerId, seq: (this.snap.lastWin?.seq ?? 0) + 1 } });
+  }
 
   // ── 事件归约 ──────────────────────────────────────────────
   private reduce(ev: ServerEvent) {
@@ -424,6 +435,7 @@ export class GameClient {
         }
         const p: Partial<Snapshot> = { state };
         if (state.phase !== "AUCTION" || !state.auctionCard) p.currentBidderId = null;
+        if (!state.auctionCard) p.passedIds = [];
         if (state.phase !== "SNIPE") p.snipePrompt = null;
         if (state.phase !== "PRIVATE_DEAL") p.dealSubmittedByMe = false;
         if (state.phase === "GAME_OVER") {
@@ -447,7 +459,8 @@ export class GameClient {
 
       case "auction_started": {
         const card = ev.card as Card;
-        this.patch({ currentBidderId: null });
+        this.patch({ currentBidderId: null, passedIds: this.failedPayer !== null ? [this.failedPayer] : [] });
+        this.failedPayer = null;
         this.banner("info", `开拍:「${card.cardName}」(${styleFor(card.setId).name} · ${card.setScore}分)`);
         break;
       }
@@ -467,12 +480,14 @@ export class GameClient {
       }
       case "bid_passed": {
         const pid = Number(ev.playerId);
+        this.patch({ passedIds: [...new Set([...this.snap.passedIds, pid])] });
         if (!this.isMe(pid)) this.banner("info", `${this.nameOf(pid)} 退出竞拍`);
         break;
       }
 
       case "no_bids": {
         const pid = Number(ev.winnerId);
+        this.markWin(pid);
         this.banner("info", this.isMe(pid) ? "无人出价,古董归你!" : `无人出价,古董归 ${this.nameOf(pid)}`);
         break;
       }
@@ -492,12 +507,14 @@ export class GameClient {
       case "snipe_success": {
         const pid = Number(ev.winnerId);
         this.patch({ snipePrompt: null });
+        this.markWin(pid);
         this.banner(this.isMe(pid) ? "win" : "info", this.isMe(pid) ? "截拍成功,古董归你!" : `${this.nameOf(pid)} 截拍成功`);
         break;
       }
       case "snipe_declined": {
         const pid = Number(ev.winnerId);
         this.patch({ snipePrompt: null });
+        this.markWin(pid);
         this.banner(this.isMe(pid) ? "win" : "info", this.isMe(pid) ? "拍卖人放手,古董归你!" : `拍卖人放手,古董归 ${this.nameOf(pid)}`);
         break;
       }
@@ -505,6 +522,7 @@ export class GameClient {
       case "payment_failed": {
         const pid = Number(ev.playerId);
         const exposed = (ev.exposedMoney ?? {}) as Money;
+        this.failedPayer = pid;
         this.patch({ snipePrompt: null });
         this.banner("error",
           `${this.isMe(pid) ? "你" : this.nameOf(pid)} 付款失败(仅有 ${moneyTotal(exposed)}),该牌流拍重来`);
@@ -534,6 +552,7 @@ export class GameClient {
         const d = ev as unknown as DealResolved;
         const win = effectiveWinnerId(d);
         if (win !== undefined) {
+          this.markWin(win);
           const flip = d.tieForcedWinner !== undefined ? "(连平掷币)" : "";
           this.banner(this.isMe(win) ? "win" : "info",
             this.isMe(win)
