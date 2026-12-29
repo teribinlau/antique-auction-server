@@ -34,10 +34,11 @@ export function ConnectView({ snap }: { snap: Snapshot }) {
             <input
               value={name}
               maxLength={12}
-              autoComplete="nickname"
+              autoComplete="off"
               placeholder="输入你的昵称"
               onChange={(e) => setName(e.target.value)}
             />
+            <small className="hint">同桌的人会看到，建议用外号</small>
           </label>
 
           <div className="field">

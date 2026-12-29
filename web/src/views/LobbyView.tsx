@@ -3,6 +3,9 @@
 import { useEffect, useState } from "react";
 import { client, type Snapshot } from "../client";
 
+/** 房间列表对所有访客公开,默认名不能带昵称 */
+const DEFAULT_ROOM_NAME = "私人拍卖厅";
+
 export function LobbyView({ snap }: { snap: Snapshot }) {
   const [tab, setTab] = useState<"list" | "create" | "join">("list");
   const [roomName, setRoomName] = useState("");
@@ -66,13 +69,13 @@ export function LobbyView({ snap }: { snap: Snapshot }) {
           <div className="panel-heading"><div><span>02</span><h2>开一间私人拍卖厅</h2></div></div>
           <label className="field">
             <span>房间名</span>
-            <input value={roomName} maxLength={16} placeholder={`${snap.playerName}的房间`} onChange={(e) => setRoomName(e.target.value)} />
+            <input value={roomName} maxLength={16} autoComplete="off" placeholder={DEFAULT_ROOM_NAME} onChange={(e) => setRoomName(e.target.value)} />
           </label>
           <label className="field">
             <span>密码(可选)</span>
             <input value={password} maxLength={12} placeholder="留空 = 无密码" onChange={(e) => setPassword(e.target.value)} />
           </label>
-          <button className="btn btn-primary btn-big" onClick={() => client.createRoom(roomName.trim() || `${snap.playerName}的房间`, password)}>
+          <button className="btn btn-primary btn-big" onClick={() => client.createRoom(roomName.trim() || DEFAULT_ROOM_NAME, password)}>
             <span>创建并入座</span><i aria-hidden="true">→</i>
           </button>
         </section>

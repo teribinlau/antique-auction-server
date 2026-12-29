@@ -631,7 +631,6 @@ input::placeholder { color: rgba(239, 232, 218, 0.35); }
   .tabs { gap: 18px; margin-top: 26px; overflow-x: auto; }
   .tab { white-space: nowrap; }
   .lobby-panel, .form-panel { padding: 20px 18px; }
-  .roomrow-code { display: none; }
   .waiting-shell { align-items: flex-start; padding: 28px 16px 54px; }
   .panel-wait { padding: 22px 18px; }
   .wait-code { font-size: clamp(48px, 17vw, 68px); }

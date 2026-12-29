@@ -228,7 +228,7 @@ wss.on("connection", (ws) => {
         players: [],
         game: null,
         bidsCollected: [],
-        roomName: msg.roomName || `${msg.playerName || "玩家1"}的房间`,
+        roomName: msg.roomName || "私人拍卖厅", // 房间列表对所有访客公开,默认名不带昵称
         password: msg.password || "",
       };
       ws._roomCode = code;
